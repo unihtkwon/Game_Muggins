@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>머긴스 (Muggins)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── Setup Modal ──────────────────────────────────── -->
+<div class="modal-overlay" id="setupModal">
+  <div class="modal setup-modal">
+    <div class="modal-emoji">🎲</div>
+    <h2>머긴스 (Muggins)</h2>
+    <p class="setup-sub">2팀 수학 보드게임 · 목표: 20점</p>
+    <div class="setup-inputs">
+      <div class="setup-row">
+        <span class="team-sym t1-sym">●</span>
+        <input type="text" id="team1Name" value="Team 1" maxlength="12" placeholder="팀 1 이름">
+      </div>
+      <div class="setup-row">
+        <span class="team-sym t2-sym">■</span>
+        <input type="text" id="team2Name" value="Team 2" maxlength="12" placeholder="팀 2 이름">
+      </div>
+    </div>
+    <button class="modal-btn" onclick="startGame()">게임 시작</button>
+  </div>
+</div>
+
+<!-- ── Game Over Modal ──────────────────────────────── -->
+<div class="modal-overlay hidden" id="gameOverModal">
+  <div class="modal gameover-modal">
+    <div class="modal-emoji" id="gameOverEmoji">🏆</div>
+    <h2 id="gameOverTitle">승리!</h2>
+    <div class="final-scores" id="finalScores"></div>
+    <button class="modal-btn" onclick="resetGame()">새 게임</button>
+  </div>
+</div>
+
+<!-- ── Header ───────────────────────────────────────── -->
+<header>
+  <div class="team-header" id="header0">
+    <span class="hdr-sym t1-sym">●</span>
+    <div class="hdr-info">
+      <span class="hdr-name" id="teamLabel0">Team 1</span>
+      <span class="hdr-score" id="teamScore0">0점</span>
+    </div>
+  </div>
+
+  <div class="timer-box" id="timerBox">
+    <div class="timer-label" id="timerLabel">대기</div>
+    <div class="timer-value" id="timerValue">--</div>
+  </div>
+
+  <div class="team-header right-hdr" id="header1">
+    <div class="hdr-info">
+      <span class="hdr-name" id="teamLabel1">Team 2</span>
+      <span class="hdr-score" id="teamScore1">0점</span>
+    </div>
+    <span class="hdr-sym t2-sym">■</span>
+  </div>
+</header>
+
+<!-- ── Main Game Area ───────────────────────────────── -->
+<main>
+
+  <!-- Ring Board -->
+  <div class="board-container">
+    <svg id="ringBoard" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+      <!-- Rendered by JS -->
+    </svg>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+
+    <div class="turn-info" id="turnInfo">게임을 시작하세요</div>
+
+    <!-- Dice display -->
+    <div class="dice-row" id="diceRow">
+      <div class="die" id="die0">?</div>
+      <div class="die" id="die1">?</div>
+      <div class="die" id="die2">?</div>
+    </div>
+
+    <!-- Roll button -->
+    <button class="action-btn roll-btn" id="rollBtn" onclick="rollDice()" disabled>
+      🎲 주사위 굴리기
+    </button>
+
+    <!-- Formula builder (shown during formula & muggins-formula phases) -->
+    <div class="formula-section" id="formulaSection" style="display:none">
+      <div class="formula-hint" id="formulaHint">주사위 3개를 모두 사용하세요</div>
+      <div class="dice-tokens" id="diceTokens"></div>
+      <div class="op-row">
+        <button class="op-btn" onclick="addOp('+')">+</button>
+        <button class="op-btn" onclick="addOp('-')">−</button>
+        <button class="op-btn" onclick="addOp('×')">×</button>
+        <button class="op-btn" onclick="addOp('÷')">÷</button>
+        <button class="op-btn" onclick="addParen('(')">(</button>
+        <button class="op-btn" onclick="addParen(')')">)</button>
+        <button class="op-btn back-btn" onclick="backspace()">⌫</button>
+      </div>
+      <div class="formula-display-row">
+        <div class="formula-text" id="formulaText">수식을 입력하세요</div>
+        <div class="formula-result" id="formulaResult"></div>
+      </div>
+      <button class="action-btn place-btn" id="placeBtn" onclick="placeToken()" disabled>
+        말 놓기
+      </button>
+    </div>
+
+    <!-- Muggins area (shown when opponent can declare muggins) -->
+    <div class="muggins-area" id="mugginsArea" style="display:none">
+      <p class="muggins-info">상대팀의 주사위로 다른 칸을 찾으세요!</p>
+      <button class="action-btn muggins-btn" id="mugginsBtn" onclick="declareMuggins()">
+        MUGGINS!
+      </button>
+    </div>
+
+    <!-- Status message -->
+    <div class="status-msg" id="statusMsg"></div>
+
+  </div>
+</main>
+
+<script src="game.js"></script>
+</body>
+</html>

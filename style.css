@@ -1,0 +1,440 @@
+/* ─── CSS Variables ──────────────────────────────────── */
+:root {
+  --bg:        #0f0f1a;
+  --surface:   #1a1a2e;
+  --card:      #16213e;
+  --border:    #2a2a4a;
+  --text:      #e0e0f0;
+  --text-dim:  #888aaa;
+
+  --t1:        #e05050;   /* Team 1 — red  ● */
+  --t1-light:  #ff8080;
+  --t2:        #4080e0;   /* Team 2 — blue ■ */
+  --t2-light:  #80b0ff;
+
+  --gold:      #ffd700;
+  --green:     #44dd88;
+  --red:       #ff5555;
+
+  --timer-ok:  #44dd88;
+  --timer-mid: #ffbb33;
+  --timer-hot: #ff5555;
+}
+
+/* ─── Reset & Base ───────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── Modals ─────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.modal-overlay.hidden { display: none; }
+
+.modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 36px 40px;
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+}
+
+.modal-emoji { font-size: 3rem; margin-bottom: 12px; }
+.modal h2    { font-size: 1.6rem; margin-bottom: 8px; color: var(--gold); }
+.setup-sub   { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 24px; }
+
+.setup-inputs { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+
+.setup-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.team-sym {
+  font-size: 1.4rem;
+  width: 36px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.t1-sym { color: var(--t1); }
+.t2-sym { color: var(--t2); }
+
+.setup-row input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 1rem;
+  padding: 10px 14px;
+}
+.setup-row input:focus { outline: none; border-color: var(--gold); }
+
+.modal-btn {
+  background: var(--gold);
+  color: #000;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 36px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.modal-btn:hover { opacity: 0.85; }
+
+.final-scores {
+  font-size: 1.1rem;
+  color: var(--text-dim);
+  margin: 16px 0 24px;
+}
+
+/* ─── Header ─────────────────────────────────────────── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+
+.team-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  transition: border-color 0.3s, background 0.3s;
+}
+.right-hdr { justify-content: flex-end; }
+
+.team-header.active-team { border-color: var(--gold); background: rgba(255,215,0,0.05); }
+
+.hdr-sym { font-size: 1.4rem; }
+.hdr-info { display: flex; flex-direction: column; }
+.hdr-name { font-size: 0.85rem; color: var(--text-dim); }
+.hdr-score { font-size: 1.3rem; font-weight: 700; }
+
+#header0 .hdr-score { color: var(--t1-light); }
+#header1 .hdr-score { color: var(--t2-light); }
+
+/* ─── Timer ──────────────────────────────────────────── */
+.timer-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 80px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  transition: border-color 0.3s;
+}
+.timer-box.urgent { border-color: var(--timer-hot); animation: pulse-border 0.5s infinite alternate; }
+.timer-label { font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+.timer-value { font-size: 1.8rem; font-weight: 900; color: var(--timer-ok); transition: color 0.3s; line-height: 1; }
+.timer-box.urgent .timer-value { color: var(--timer-hot); }
+.timer-box.mid .timer-value    { color: var(--timer-mid); }
+
+@keyframes pulse-border {
+  from { box-shadow: 0 0 0 0 rgba(255,85,85,0.4); }
+  to   { box-shadow: 0 0 0 8px rgba(255,85,85,0); }
+}
+
+/* ─── Main Layout ────────────────────────────────────── */
+main {
+  display: flex;
+  flex: 1;
+  gap: 0;
+  overflow: hidden;
+}
+
+/* ─── Ring Board ─────────────────────────────────────── */
+.board-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  min-width: 0;
+}
+
+#ringBoard {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+}
+
+/* SVG cell styles */
+.cell-empty {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.5;
+  cursor: default;
+  transition: fill 0.2s;
+}
+
+.cell-team0 {
+  fill: var(--t1);
+  stroke: var(--t1-light);
+  stroke-width: 1.5;
+}
+
+.cell-team1 {
+  fill: var(--t2);
+  stroke: var(--t2-light);
+  stroke-width: 1.5;
+}
+
+.cell-text {
+  font-size: 10px;
+  fill: var(--text);
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+}
+.cell-team0 ~ .cell-text,
+.cell-team1 ~ .cell-text { fill: #fff; }
+
+.cell-highlight {
+  fill: rgba(255,215,0,0.3);
+  stroke: var(--gold);
+  stroke-width: 2.5;
+  animation: glow 0.8s ease-out forwards;
+}
+
+@keyframes glow {
+  0%   { stroke-width: 4; }
+  100% { stroke-width: 1.5; }
+}
+
+/* ─── Controls Panel ─────────────────────────────────── */
+.controls {
+  width: 300px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.turn-info {
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--gold);
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(255,215,0,0.08);
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── Dice ───────────────────────────────────────────── */
+.dice-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.die {
+  width: 64px;
+  height: 64px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--text);
+  transition: transform 0.15s;
+}
+
+.die.rolling {
+  animation: roll-anim 0.4s ease;
+}
+
+@keyframes roll-anim {
+  0%   { transform: rotate(-15deg) scale(0.9); }
+  50%  { transform: rotate(10deg) scale(1.1); }
+  100% { transform: rotate(0) scale(1); }
+}
+
+/* ─── Buttons ────────────────────────────────────────── */
+.action-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.action-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.action-btn:not(:disabled):hover { opacity: 0.88; }
+.action-btn:not(:disabled):active { transform: scale(0.97); }
+
+.roll-btn   { background: var(--gold);  color: #000; }
+.place-btn  { background: var(--green); color: #000; font-size: 0.95rem; }
+.muggins-btn { background: var(--red); color: #fff; font-size: 1.1rem; letter-spacing: 0.05em; animation: muggins-pulse 1s infinite; }
+
+@keyframes muggins-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,85,85,0.5); }
+  50%       { box-shadow: 0 0 0 10px rgba(255,85,85,0); }
+}
+
+/* ─── Formula Builder ────────────────────────────────── */
+.formula-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.formula-hint {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.dice-tokens {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.die-token-btn {
+  width: 52px;
+  height: 52px;
+  background: var(--card);
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  color: var(--gold);
+  font-size: 1.4rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+.die-token-btn:hover:not(:disabled) { background: rgba(255,215,0,0.1); }
+.die-token-btn.used { border-color: var(--border); color: var(--text-dim); opacity: 0.45; cursor: not-allowed; }
+
+.op-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.op-btn {
+  min-width: 40px;
+  height: 36px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.12s;
+  padding: 0 8px;
+}
+.op-btn:hover  { background: var(--border); }
+.back-btn      { color: var(--red); border-color: var(--red); }
+
+.formula-display-row {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.formula-text {
+  font-size: 1.05rem;
+  color: var(--text);
+  word-break: break-all;
+  min-height: 24px;
+}
+
+.formula-result {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.formula-result.valid   { color: var(--green); }
+.formula-result.invalid { color: var(--red); }
+
+/* ─── Muggins Area ───────────────────────────────────── */
+.muggins-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--red);
+  border-radius: 10px;
+  background: rgba(255,85,85,0.05);
+}
+
+.muggins-info {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+/* ─── Status Message ─────────────────────────────────── */
+.status-msg {
+  font-size: 0.9rem;
+  color: var(--gold);
+  text-align: center;
+  min-height: 22px;
+  font-weight: 600;
+}
+
+/* ─── Responsive ─────────────────────────────────────── */
+@media (max-width: 700px) {
+  main {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .board-container {
+    padding: 10px;
+  }
+
+  #ringBoard { max-width: 340px; }
+
+  .controls {
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    padding: 14px 12px;
+  }
+
+  .die { width: 56px; height: 56px; font-size: 1.5rem; }
+}
